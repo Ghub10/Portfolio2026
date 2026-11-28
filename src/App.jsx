@@ -443,7 +443,7 @@ function App() {
                 <div className="timeline-item">
                   <div className="timeline-content">
                     <h4>Automated Manufacturing Certificate</h4>
-                    <p className="timeline-meta">Expected April 2027</p>
+                    <p className="timeline-meta">Davis Technical College — Kaysville, UT / Expected April 2027</p>
                   </div>
                 </div>
                 <div className="timeline-item">
