@@ -449,7 +449,7 @@ function App() {
                 <div className="timeline-item">
                   <div className="timeline-content">
                     <h4>Robotics and Automation Technology</h4>
-                    <p className="timeline-meta">Full-time student / 2026 – Present</p>
+                    <p className="timeline-meta">Davis Technical College — Kaysville, UT / 2026 – Present</p>
                   </div>
                 </div>
                 <div className="timeline-item">
