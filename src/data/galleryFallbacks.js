@@ -4,7 +4,7 @@ import mpowerU from '../assets/conimages/MPowerUHero.jpg'
 import restaurantMenu from '../assets/Restaurant Menu.png'
 import businessCard2026 from '../assets/BusinessCard2026.png'
 import cdlThumbnail from '../assets/thumbs/cdl-thumb.png'
-import emailAssistant from '../assets/email-assistant-thumbnail.png'
+import emailAssistant from '../assets/email-assistant-card-preview.gif'
 
 import sanFrancisco from '../assets/TRA/San Francisco copy.png'
 import paris from '../assets/TRA/Paris copy.png'
@@ -168,6 +168,7 @@ export const fallbackProjects = [
     id: 6,
     title: 'Email Assistant',
     image_url: emailAssistant,
+    cardImageOnly: true, // the GIF is already a full card (title, text, buttons)
     external_url: 'https://mailassist-ai.vercel.app',
     featured: false,
     description: 'AI-powered email assistant tool for managing communications.',

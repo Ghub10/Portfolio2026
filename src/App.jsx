@@ -25,8 +25,27 @@ import zadeBalanceLogo from './assets/zadebalance.png'
 import computer2Image from './assets/computer2 copy.png'
 import computer1Image from './assets/computer1 copy.png'
 import pricingImage from './assets/pricingimage copy.png'
+import studioCameraPhoto from './assets/TV/studio-camera.jpg'
+import studioSetPhoto from './assets/TV/studio-set.jpg'
 import { useGalleryItems } from './hooks/useGalleryItems'
 import { fallbackProjects, fallbackPhotos, fallbackVideos } from './data/galleryFallbacks'
+
+// Picture-only cards shown after the videos (my work, no link)
+const workPhotos = [
+  { id: 'studio-camera', title: 'Studio camera', image_url: studioCameraPhoto },
+  { id: 'studio-set', title: 'TV studio set', image_url: studioSetPhoto },
+]
+
+// Spread the photos evenly between the videos instead of putting them at the end
+const mixWorkPhotos = (videos, photos) => {
+  const mixed = [...videos]
+  const step = Math.ceil(videos.length / (photos.length + 1))
+  photos.forEach((photo, i) => {
+    const at = Math.min(step * (i + 1) + i, mixed.length)
+    mixed.splice(at, 0, { ...photo, isPhoto: true })
+  })
+  return mixed
+}
 
 const skillGroups = [
   {
@@ -279,7 +298,7 @@ function App() {
             {projects.map((project, index) => (
               <div
                 key={project.id}
-                className={`project-card ${project.featured ? 'featured' : ''}`}
+                className={`project-card ${project.featured ? 'featured' : ''} ${project.cardImageOnly ? 'project-card--image-only' : ''}`}
                 style={{ animationDelay: `${index * 80}ms` }}
                 data-aos="fade-up"
                 data-aos-duration="1000"
@@ -344,7 +363,14 @@ function App() {
           {/* Videos in Horizontal Layout */}
           <div className="projects-videos-section">
             <div className="videos-grid">
-              {videos.map((video) => (
+              {mixWorkPhotos(videos, workPhotos).map((video) => (
+                video.isPhoto ? (
+                  <div key={video.id} className="video-card video-card--photo">
+                    <div className="video-thumbnail">
+                      <img src={video.image_url} alt={video.title} />
+                    </div>
+                  </div>
+                ) : (
                 <div key={video.id} className="video-card">
                   <div className="video-thumbnail">
                     {video.image_url ? (
@@ -368,6 +394,7 @@ function App() {
                   </div>
                   <p className="video-title">{video.title}</p>
                 </div>
+                )
               ))}
             </div>
           </div>
