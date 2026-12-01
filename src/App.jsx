@@ -27,21 +27,29 @@ import computer1Image from './assets/computer1 copy.png'
 import pricingImage from './assets/pricingimage copy.png'
 import studioCameraPhoto from './assets/TV/studio-camera.jpg'
 import studioSetPhoto from './assets/TV/studio-set.jpg'
+import hyundaiPhoto from './assets/TV/hyundai.jpg'
+import appliancesPhoto from './assets/TV/appliances.jpg'
+import photographerFieldPhoto from './assets/TV/img-2079.jpg'
+import photographerLakePhoto from './assets/TV/photo-b1086b8c.jpg'
 import { useGalleryItems } from './hooks/useGalleryItems'
 import { fallbackProjects, fallbackPhotos, fallbackVideos } from './data/galleryFallbacks'
 
 // Picture-only cards shown after the videos (my work, no link)
 const workPhotos = [
   { id: 'studio-camera', title: 'Studio camera', image_url: studioCameraPhoto },
+  { id: 'robot-car-line', title: 'Robots on a car assembly line', image_url: hyundaiPhoto },
+  { id: 'photographer-field', title: 'Photographing in the field', image_url: photographerFieldPhoto, position: 'center 35%' },
   { id: 'studio-set', title: 'TV studio set', image_url: studioSetPhoto },
+  { id: 'robot-arm-line', title: 'Industrial robot arm on a production line', image_url: appliancesPhoto },
+  { id: 'photographer-lake', title: 'Photographing at the lake', image_url: photographerLakePhoto },
 ]
 
 // Spread the photos evenly between the videos instead of putting them at the end
 const mixWorkPhotos = (videos, photos) => {
   const mixed = [...videos]
-  const step = Math.ceil(videos.length / (photos.length + 1))
   photos.forEach((photo, i) => {
-    const at = Math.min(step * (i + 1) + i, mixed.length)
+    // photo i goes after an even share of the videos, so none bunch up at the end
+    const at = Math.floor(((i + 1) * videos.length) / (photos.length + 1)) + i
     mixed.splice(at, 0, { ...photo, isPhoto: true })
   })
   return mixed
@@ -367,7 +375,11 @@ function App() {
                 video.isPhoto ? (
                   <div key={video.id} className="video-card video-card--photo">
                     <div className="video-thumbnail">
-                      <img src={video.image_url} alt={video.title} />
+                      <img
+                        src={video.image_url}
+                        alt={video.title}
+                        style={video.position ? { objectPosition: video.position } : undefined}
+                      />
                     </div>
                   </div>
                 ) : (
