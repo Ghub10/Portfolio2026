@@ -2131,3 +2131,21 @@ section {
 .project-card--image-only .project-card-content {
   display: none;
 }
+
+/* Robotics & Automation cards: match the site's project cards */
+.projects-section .auto-projects {
+  --text-color: #1a1a1a;
+  --muted-color: #666666;
+  --border-color: #e5e5e5;
+  --card-bg: #ffffff;
+}
+
+.projects-section .auto-projects__grid {
+  gap: 2rem;
+}
+
+.projects-section .auto-card {
+  border-width: 2px;
+  border-radius: 16px;
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.08);
+}

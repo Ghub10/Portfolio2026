@@ -1,0 +1,284 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Start Stop Simulation</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@100..125,400..800&family=IBM+Plex+Mono:wght@500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE work, entry level: a half-page lab write-up a student would actually make
+   IDEA the trainer panel on a lab bench: grey enclosure, two pushbuttons, two pilot lights, a motor
+   PICTURE that panel, working: hold Start, press Stop, watch the lights, the motor and the ladder respond
+   COLOUR paper white, black ink, safety yellow for coaching notes, green for energized and run, red for stop
+   TYPE Archivo wide 800 titles + Archivo text; Plex Mono for tag names only
+   LAYOUT title and facts on top; panel left, ladder right on a laptop; stacked on a phone */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#111315);--ink:light-dark(#121212,#eceae4);--mute:light-dark(#555a60,#a7abb0);--line:light-dark(#d9d9d4,#2c3034);--panel:light-dark(#f4f3ef,#191c1f);--yel:#ffd400;--yelInk:#1a1600;--on:light-dark(#14a046,#38d475);--onSoft:light-dark(#dcf3e3,#173523);--bad:light-dark(#d62828,#ff5a5a);--wire:light-dark(#2a2a2a,#cfcfcf)}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Archivo,system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(24px,4vw,56px) max(5vw,16px)}
+.wrap{max-width:1100px;margin:0 auto}
+h1,h2{font-stretch:112%;font-weight:800;letter-spacing:-.02em;line-height:1.05;margin:0;text-wrap:balance}
+h1{font-size:clamp(32px,5vw,48px)}
+h2{font-size:clamp(22px,3vw,28px);margin-bottom:10px}
+p{margin:0 0 12px;max-width:66ch}
+.tag{font-family:"IBM Plex Mono",ui-monospace,monospace;font-size:.92em}
+.top{display:flex;flex-wrap:wrap;justify-content:space-between;gap:20px;align-items:end;border-bottom:4px solid var(--ink);padding-bottom:18px}
+.top .lead{font-size:18px;color:var(--mute);margin-top:10px}
+.sample{display:inline-block;margin-top:6px;padding:6px 12px;background:var(--yel);color:var(--yelInk);font-weight:600;font-size:14px;border-radius:4px}
+.facts{display:flex;flex-wrap:wrap;gap:0;border:1px solid var(--line)}
+.facts div{padding:10px 16px;border-right:1px solid var(--line)}
+.facts div:last-child{border-right:0}
+.facts b{display:block;font-size:13px;color:var(--mute);font-weight:600}
+.facts span{font-weight:700;white-space:nowrap}
+.stage{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:24px;margin-top:24px}
+.box{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:16px}
+.encl{background:linear-gradient(#c9ccce,#b5b9bc);border:3px solid #6f767c;border-radius:10px;padding:18px 18px 14px;color:#1b1f22;box-shadow:inset 0 2px 0 #e4e6e7}
+.plate{display:inline-block;background:#1b1f22;color:#e8ecef;font:700 12px "IBM Plex Mono",monospace;padding:3px 8px;border-radius:3px;margin-bottom:14px}
+.row{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;text-align:center}
+.unit{display:flex;flex-direction:column;align-items:center;gap:8px}
+.unit small{font:700 12px Archivo,sans-serif;letter-spacing:.02em}
+.lamp{width:56px;height:56px;border-radius:50%;border:5px solid #3c4247;background:#5b6166;transition:background .15s,box-shadow .15s}
+.lamp.g.on{background:#2fe06b;box-shadow:0 0 22px #2fe06b}
+.lamp.r.on{background:#ff3b3b;box-shadow:0 0 22px #ff3b3b}
+.pb{width:64px;height:64px;border-radius:50%;border:6px solid #3c4247;cursor:pointer;font:800 12px Archivo,sans-serif;color:#fff;box-shadow:0 5px 0 #2a2f33;transition:transform .06s,box-shadow .06s;touch-action:none;user-select:none}
+.pb.start{background:#169c45}.pb.stop{background:#c62a22}
+.pb:active,.pb.down{transform:translateY(4px);box-shadow:0 1px 0 #2a2f33}
+.pb:focus-visible{outline:3px solid var(--yel);outline-offset:3px}
+.motor{display:flex;align-items:center;gap:16px;margin-top:16px;padding:12px;background:#d8dbdd;border-radius:8px}
+.motor svg{width:84px;height:84px;flex:none}
+.fan{transform-origin:42px 42px}
+.spin .fan{animation:spin .5s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.motor b{display:block;font-size:20px}
+.motor span{font-size:14px;color:#3d4449}
+.hint{font-size:14px;color:var(--mute);margin:10px 2px 0}
+.mon{display:grid;grid-template-columns:repeat(auto-fit,minmax(8.5em,1fr));gap:6px;margin-top:12px}
+.mon div{display:flex;justify-content:space-between;gap:8px;padding:6px 10px;border:1px solid var(--line);border-radius:5px;background:var(--bg);font:600 13px "IBM Plex Mono",monospace}
+.mon div.on{background:var(--onSoft);border-color:var(--on)}
+.mon b{color:var(--mute);font-weight:600}
+.lad svg{display:block;width:100%;min-width:520px;height:auto}
+.lad text{font:600 12px "IBM Plex Mono",monospace;fill:var(--ink)}
+.lad text.cm{font:500 13px Archivo,sans-serif;fill:var(--mute)}
+.scroll{overflow-x:auto}
+.sec{display:grid;grid-template-columns:minmax(0,1fr);gap:28px;padding-block:26px;border-top:1px solid var(--line)}
+.why{align-self:start;background:var(--yel);color:var(--yelInk);padding:14px 16px;border-radius:6px;font-size:15px;line-height:1.45}
+.why b{display:block;margin-bottom:4px}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th{text-align:left;font-size:13px;color:var(--mute);font-weight:600;border-bottom:2px solid var(--ink);padding:8px 10px}
+td{border-bottom:1px solid var(--line);padding:8px 10px}
+.try{display:flex;flex-wrap:wrap;gap:10px;margin:6px 0 4px}
+.try button{min-height:44px;padding:0 16px;border:2px solid var(--ink);border-radius:6px;background:var(--bg);color:var(--ink);font:700 14px Archivo,sans-serif;cursor:pointer}
+.try button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.try button:focus-visible{outline:3px solid var(--yel);outline-offset:2px}
+.vid{display:block;width:100%;max-width:720px;border-radius:8px;border:1px solid var(--line);background:#000;margin-bottom:4px}
+.print{display:block;width:100%;max-width:900px;height:auto;border:1px solid var(--line);border-radius:4px;background:#fff}
+.check li{list-style:none;margin:0 0 6px -22px;padding-left:28px;position:relative}
+.check li::before{content:"";position:absolute;left:0;top:4px;width:16px;height:16px;border:2px solid var(--ink);border-radius:3px}
+ul{padding-left:22px}
+@media (max-width:860px){.stage{grid-template-columns:1fr}.sec{grid-template-columns:1fr;gap:14px}}
+@media (max-width:600px){table{font-size:13px}th,td{padding:6px 4px}.row{grid-template-columns:repeat(2,minmax(0,1fr));row-gap:16px}}
+@media (prefers-reduced-motion:reduce){.spin .fan{animation:none}*{transition:none!important}}
+.back{display:inline-flex;align-items:center;gap:6px;margin-bottom:18px;color:var(--ink);font-weight:700;font-size:15px;text-decoration:none;border-bottom:2px solid var(--yel);padding-bottom:2px}
+.back:hover{border-bottom-color:var(--ink)}
+.back:focus-visible{outline:3px solid var(--yel);outline-offset:3px}
+.dl{color:var(--ink);font-weight:700}
+</style>
+</head>
+<body>
+<header class="band"><div class="wrap">
+  <a class="back" href="/#projects">&larr; Alejandro Abonnanzieri · Portfolio</a>
+  <div class="top">
+    <div>
+      <h1>Start/Stop Motor Circuit</h1>
+      <p class="lead">Press Start and the motor runs and stays running. Press Stop and it turns off. Green light for running, red for stopped.</p>
+      <span class="sample">Interactive simulation · built with AI as a study project</span>
+    </div>
+    <div class="facts">
+      <div><b>Modeled on</b><span>CompactLogix ladder logic</span></div>
+      <div><b>Built with</b><span>HTML, CSS, JavaScript + AI</span></div>
+      <div><b>Next</b><span>Real circuit at Davis Tech</span></div>
+    </div>
+  </div>
+
+  <div class="stage">
+    <div class="box">
+      <div class="encl" aria-label="Trainer panel">
+        <span class="plate">TRAINER PANEL 1</span>
+        <div class="row">
+          <div class="unit"><div id="lampG" class="lamp g" aria-hidden="true"></div><small>RUN</small></div>
+          <div class="unit"><div id="lampR" class="lamp r" aria-hidden="true"></div><small>STOPPED</small></div>
+          <div class="unit"><button id="pbStart" class="pb start" aria-label="Start, hold to press">START</button><small>START</small></div>
+          <div class="unit"><button id="pbStop" class="pb stop" aria-label="Stop">STOP</button><small>STOP</small></div>
+        </div>
+        <div id="motor" class="motor">
+          <svg viewBox="0 0 84 84" aria-hidden="true"><circle cx="42" cy="42" r="38" fill="#3c4247"/><circle cx="42" cy="42" r="30" fill="#6f767c"/><g class="fan"><path d="M42 42 L42 16 Q54 22 46 40Z M42 42 L68 42 Q62 54 44 46Z M42 42 L42 68 Q30 62 38 44Z M42 42 L16 42 Q22 30 40 38Z" fill="#d8dbdd"/></g><circle cx="42" cy="42" r="5" fill="#1b1f22"/></svg>
+          <div><b id="mState">Motor stopped</b><span>Output Local:2:O.Data.0</span></div>
+        </div>
+      </div>
+      <p class="hint">Press Start, then let go: the motor keeps running because of the seal-in. Press Stop to turn it off.</p>
+      <div class="mon" id="mon" aria-label="Live tag values"></div>
+    </div>
+    <div class="box lad scroll" aria-label="Ladder logic, live">
+      <h2 style="font-size:20px;margin:0 0 6px">Ladder logic, live</h2>
+      <svg id="lad" role="img" aria-label="Three rungs of ladder logic"></svg>
+    </div>
+  </div>
+</div></header>
+
+<main class="band" style="padding-top:0"><div class="wrap">
+
+<section class="sec">
+  <div>
+    <h2>Video</h2>
+    <video class="vid" src="start-stop-demo.mp4" poster="video-poster.jpg" controls muted playsinline preload="metadata"></video>
+    <p class="hint">25 seconds: Start, seal-in, Stop, the missing seal-in bug and its fix, then the cut-wire safety test. Recorded from the interactive simulation.</p>
+  </div>
+</section>
+
+<section class="sec">
+  <div>
+    <h2>I/O list</h2>
+    <div class="scroll"><table>
+      <thead><tr><th>Address</th><th>Tag</th><th>Device</th></tr></thead>
+      <tbody id="io"></tbody>
+    </table></div>
+  </div>
+</section>
+
+<section class="sec">
+  <div>
+    <h2>Ladder logic print</h2>
+    <img class="print" src="ladder-print.png" alt="Printed ladder logic sheet: three rungs with comments, tag list, symbols, notes and a title block">
+    <p class="hint">The ladder logic behind the simulation, with a comment on every rung and the tag list. <a class="dl" href="start-stop-ladder-logic.pdf" download>Download the PDF</a></p>
+  </div>
+</section>
+
+<section class="sec">
+  <div>
+    <h2>The most common mistake</h2>
+    <p>The classic first mistake is leaving out the seal-in contact: the motor only runs while you hold Start. Adding a <span class="tag">Motor</span> contact in parallel with <span class="tag">Start_PB</span> keeps the rung on after you let go.</p>
+    <p><b>Try it:</b> remove the seal-in, then press and release Start on the panel.</p>
+    <div class="try"><button id="tSeal" aria-pressed="false">Remove the seal-in contact</button></div>
+  </div>
+</section>
+
+<section class="sec">
+  <div>
+    <h2>Why Stop is wired normally closed</h2>
+    <p>A stop button is wired normally closed so that a broken wire stops the machine instead of leaving it running. Safety starts in the wiring, not just the code.</p>
+    <p><b>Try it:</b> start the motor, then cut the Stop button's wire.</p>
+    <div class="try"><button id="tCut" aria-pressed="false">Cut the Stop wire</button></div>
+  </div>
+</section>
+
+<section class="sec">
+  <div>
+    <h2>Next: the real circuit</h2>
+    <p>This simulation is my study build. Next I'll wire and program the real start/stop circuit in the Robotics and Automation Technology program at Davis Technical College, and add that video here.</p>
+  </div>
+</section>
+
+</div></main>
+
+<script>
+{
+const io=[["Local:1:I.Data.0","Start_PB","Start push button (normally open)"],["Local:1:I.Data.1","Stop_PB","Stop push button (normally closed)"],["Local:2:O.Data.0","Motor","Motor contactor"],["Local:2:O.Data.1","Run_Light","Green pilot light"],["Local:2:O.Data.2","Stop_Light","Red pilot light"]];
+document.getElementById('io').innerHTML=io.map(r=>`<tr><td class="tag">${r[0]}</td><td class="tag">${r[1]}</td><td>${r[2]}</td></tr>`).join('');
+
+const S={Start_PB:0,Stop_PB:1,Motor:0,Run_Light:0,Stop_Light:1};
+let startDown=0,stopDown=0,seal=true,cut=false;
+
+const rungs=[
+ {c:"Rung 0: Start the motor and keep it running (seal-in) until Stop is pressed.",in:[["B",[["XIC","Start_PB"],["XIC","Motor"]]],["XIC","Stop_PB"]],out:"Motor"},
+ {c:"Rung 1: Green light while the motor is running.",in:[["XIC","Motor"]],out:"Run_Light"},
+ {c:"Rung 2: Red light when the motor is off.",in:[["XIO","Motor"]],out:"Stop_Light"}
+];
+function scan(){
+  S.Start_PB=startDown;
+  S.Stop_PB=cut?0:(stopDown?0:1);
+  for(const r of rungs){
+    let p=1;r.st=[];
+    for(const e of r.in){
+      let on;
+      if(e[0]==="B"){const items=seal?e[1]:[e[1][0]];r.br=items.map(x=>S[x[1]]?1:0);on=r.br.some(Boolean)?1:0}
+      else on=e[0]==="XIC"?(S[e[1]]?1:0):(S[e[1]]?0:1);
+      p=p&&on;r.st.push({on,p});
+    }
+    r.p=p;S[r.out]=p;
+  }
+}
+
+const lad=document.getElementById('lad');
+const L=16,R=560;
+const G='var(--on)',Wc='var(--wire)';
+function contact(x,y,k,tag,on){
+  const c=on?G:'var(--ink)';
+  let s=`<line x1="${x}" y1="${y-12}" x2="${x}" y2="${y+12}" stroke="${c}" stroke-width="3"/><line x1="${x+14}" y1="${y-12}" x2="${x+14}" y2="${y+12}" stroke="${c}" stroke-width="3"/>`;
+  if(on)s=`<rect x="${x+1}" y="${y-11}" width="12" height="22" fill="var(--onSoft)"/>`+s;
+  if(k==="XIO")s+=`<line x1="${x-2}" y1="${y+12}" x2="${x+16}" y2="${y-12}" stroke="${c}" stroke-width="2"/>`;
+  return s+`<text x="${x+7}" y="${y-18}" text-anchor="middle">${tag}</text>`;
+}
+function draw(){
+  let y=0,s="";
+  for(const r of rungs){
+    const hasB=r.in[0][0]==="B";const ly=y+56;const h=hasB?132:92;
+    s+=`<text class="cm" x="${L+10}" y="${y+22}">${r.c}</text>`;
+    let x=L,pow=1;
+    const seg=(x1,x2,yy,on)=>`<line x1="${x1}" y1="${yy}" x2="${x2}" y2="${yy}" stroke="${on?G:Wc}" stroke-width="2"/>`;
+    r.in.forEach((e,i)=>{
+      const st=r.st[i];
+      if(e[0]==="B"){
+        const by=ly+50;const items=seal?e[1]:[e[1][0]];
+        s+=seg(x,x+40,ly,pow);
+        if(seal){s+=`<line x1="${x+40}" y1="${ly}" x2="${x+40}" y2="${by}" stroke="${G}" stroke-width="2"/>`}
+        items.forEach((b,j)=>{const yy=j?by:ly;const on=r.br[j];s+=seg(x+40,x+70,yy,pow)+contact(x+70,yy,b[0],b[1],on)+seg(x+84,x+150,yy,on)});
+        if(!seal)s+=`<text class="cm" x="${x+60}" y="${by+4}" style="fill:var(--bad)">seal-in removed</text>`;
+        if(seal)s+=`<line x1="${x+150}" y1="${ly}" x2="${x+150}" y2="${by}" stroke="${st.on?G:Wc}" stroke-width="2"/>`;
+        x+=150;
+      }else{
+        s+=seg(x,x+40,ly,pow)+contact(x+40,ly,e[0],e[1],st.on);x+=54;
+      }
+      pow=st.p;
+    });
+    const ox=R-90;
+    s+=seg(x,ox,ly,r.p);
+    const c=r.p?G:'var(--ink)';
+    s+=`<path d="M${ox+8} ${ly-13} q-9 13 0 26 M${ox+32} ${ly-13} q9 13 0 26" fill="${r.p?'var(--onSoft)':'none'}" stroke="${c}" stroke-width="3"/><text x="${ox+20}" y="${ly-20}" text-anchor="middle">${r.out}</text>`+seg(ox+40,R,ly,false);
+    y+=h;
+  }
+  lad.setAttribute('viewBox',`0 0 ${R+16} ${y}`);
+  lad.innerHTML=`<line x1="${L}" y1="6" x2="${L}" y2="${y-6}" stroke="${G}" stroke-width="4"/><line x1="${R}" y1="6" x2="${R}" y2="${y-6}" stroke="${Wc}" stroke-width="4"/>`+s;
+}
+function paint(){
+  document.getElementById('lampG').classList.toggle('on',!!S.Run_Light);
+  document.getElementById('lampR').classList.toggle('on',!!S.Stop_Light);
+  const m=document.getElementById('motor');m.classList.toggle('spin',!!S.Motor);
+  document.getElementById('mState').textContent=S.Motor?'Motor running':(cut?'Motor stopped: Stop wire cut':'Motor stopped');
+  document.getElementById('mon').innerHTML=Object.entries(S).map(([k,v])=>`<div class="${v?'on':''}"><b>${k}</b><span>${v}</span></div>`).join('');
+  draw();
+}
+function tick(){scan();paint()}
+
+const st=document.getElementById('pbStart'),sp=document.getElementById('pbStop');
+const press=(el,set)=>{
+  el.addEventListener('pointerdown',e=>{e.preventDefault();set(1);el.classList.add('down');tick()});
+  ['pointerup','pointerleave','pointercancel'].forEach(ev=>el.addEventListener(ev,()=>{set(0);el.classList.remove('down');tick()}));
+  el.addEventListener('keydown',e=>{if(e.key===' '||e.key==='Enter'){e.preventDefault();set(1);el.classList.add('down');tick()}});
+  el.addEventListener('keyup',e=>{if(e.key===' '||e.key==='Enter'){set(0);el.classList.remove('down');tick()}});
+};
+press(st,v=>startDown=v);
+press(sp,v=>stopDown=v);
+
+const tSeal=document.getElementById('tSeal');
+tSeal.addEventListener('click',()=>{seal=!seal;tSeal.setAttribute('aria-pressed',String(!seal));tSeal.textContent=seal?'Remove the seal-in contact':'Put the seal-in contact back';tick()});
+const tCut=document.getElementById('tCut');
+tCut.addEventListener('click',()=>{cut=!cut;tCut.setAttribute('aria-pressed',String(cut));tCut.textContent=cut?'Repair the Stop wire':'Cut the Stop wire';tick()});
+
+startDown=1;scan();startDown=0;tick();
+}
+</script>
+</body>
+</html>

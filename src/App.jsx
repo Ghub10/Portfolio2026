@@ -31,6 +31,7 @@ import hyundaiPhoto from './assets/TV/hyundai.jpg'
 import appliancesPhoto from './assets/TV/appliances.jpg'
 import photographerFieldPhoto from './assets/TV/img-2079.jpg'
 import photographerLakePhoto from './assets/TV/photo-b1086b8c.jpg'
+import AutomationProjects from './components/AutomationProjects.jsx'
 import { useGalleryItems } from './hooks/useGalleryItems'
 import { fallbackProjects, fallbackPhotos, fallbackVideos } from './data/galleryFallbacks'
 
@@ -302,6 +303,7 @@ function App() {
       {/* Projects Section */}
       <section id="projects" className="projects-section">
         <div className="section-container">
+          <AutomationProjects />
           <div className="projects-cards-grid">
             {projects.map((project, index) => (
               <div
