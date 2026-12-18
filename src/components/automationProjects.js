@@ -15,7 +15,7 @@ export const automationProjects = [
     video: '/projects/fanuc-pick-place/pick-place-demo.mp4',
     pdf: '/projects/fanuc-pick-place/fanuc-tp-program.pdf',
     pdfLabel: 'Program PDF',
-    github: '',
+    github: 'https://github.com/Ghub10/fanuc-pick-and-place-simulation',
   },
   {
     id: 'start-stop',
@@ -30,6 +30,6 @@ export const automationProjects = [
     video: '/projects/start-stop/start-stop-demo.mp4',
     pdf: '/projects/start-stop/start-stop-ladder-logic.pdf',
     pdfLabel: 'Ladder logic PDF',
-    github: '',
+    github: 'https://github.com/Ghub10/start-stop-motor-circuit-simulation',
   },
 ];
