@@ -1,7 +1,6 @@
 import redStar from '../assets/thumbs/redstart-thumb.png'
 import chays from '../assets/thumbs/chays-thumb.png'
 import mpowerU from '../assets/conimages/MPowerUHero.jpg'
-import restaurantMenu from '../assets/Restaurant Menu.png'
 import businessCard2026 from '../assets/BusinessCard2026.png'
 import cdlThumbnail from '../assets/thumbs/cdl-thumb.png'
 import emailAssistant from '../assets/email-assistant-card-preview.gif'
@@ -131,21 +130,6 @@ export const fallbackProjects = [
     technologies: ['HTML', 'CSS', 'JavaScript'],
     links: [
       { label: 'Live site', url: 'https://chaysalterations.com', type: 'site' },
-    ],
-    previewType: null,
-  },
-  {
-    id: 4,
-    title: 'Catch of the Day Menu',
-    image_url: restaurantMenu,
-    external_url: 'https://catch-of-the-day-menu.vercel.app/store/sirnetz',
-    featured: false,
-    description: 'Restaurant menu management system with ordering capabilities.',
-    role: 'Full-stack developer',
-    result: '',
-    technologies: ['React', 'Firebase', 'CSS'],
-    links: [
-      { label: 'Live demo', url: 'https://catch-of-the-day-menu.vercel.app/store/sirnetz', type: 'demo' },
     ],
     previewType: null,
   },

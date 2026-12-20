@@ -6,26 +6,10 @@ import { usePageView } from '../hooks/usePageView'
 import { useGalleryItems } from '../hooks/useGalleryItems'
 import { fallbackProjects } from '../data/galleryFallbacks'
 
-/** Prefer `external_url` from CMS; otherwise use env for Catch-of-the-Day thumbs (title match). */
+/** The project's `external_url`, trimmed, or an empty string. */
 function getProjectExternalUrl(project) {
   const raw = project.external_url
-  const explicit = typeof raw === 'string' ? raw.trim() : ''
-  if (explicit) return explicit
-
-  const fromEnv = typeof import.meta.env.VITE_CATCH_OF_THE_DAY_URL === 'string'
-    ? import.meta.env.VITE_CATCH_OF_THE_DAY_URL.trim()
-    : ''
-  if (!fromEnv) return ''
-
-  const title = (project.title || '').toLowerCase()
-  if (
-    title.includes('catch of the day')
-    || title.includes('catch-of-the-day')
-    || title.includes('restaurant menu')
-  ) {
-    return fromEnv
-  }
-  return ''
+  return typeof raw === 'string' ? raw.trim() : ''
 }
 
 const Projects = () => {
